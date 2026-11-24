@@ -1,0 +1,10 @@
+#!/bin/sh
+# Wait for PostgreSQL and run migrations, then start the API
+echo "Waiting for database..."
+until python -c "import psycopg2; psycopg2.connect('$DATABASE_URL')" 2>/dev/null; do
+  sleep 1
+done
+echo "Database ready. Running migrations..."
+alembic upgrade head
+echo "Starting API..."
+exec uvicorn app.main:app --host 0.0.0.0 --port 8000
