@@ -53,9 +53,12 @@ cp .env.example .env
 ```
 
 Edit `.env` and set:
-- `POSTGRES_PASSWORD` — a strong database password
+- `POSTGRES_PASSWORD` — a strong database password; use the same value in `DATABASE_URL`
+- `DATABASE_URL` — for Docker Compose, use host `db`; for running the backend directly, use host `localhost`
 - `SECRET_KEY` — run: `python -c "import secrets; print(secrets.token_hex(32))"`
 - `INITIAL_ADMIN_PASSWORD` — your login password
+
+For Render, add `DATABASE_URL`, `SECRET_KEY`, `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`, and `INITIAL_ADMIN_NAME` under the service's **Environment** settings. Render reads those hosted environment variables; it does not use your local `.env` file.
 
 ### 2. Start PostgreSQL and Backend (Docker)
 
@@ -146,11 +149,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 
 ## First Login
 
-Default credentials (configure in `.env` before first run):
-- **Email:** `admin@gymtracker.local`
-- **Password:** `ChangeMe123!`
-
-Change the password in `.env` before running. The admin is created on first startup only.
+The initial admin credentials come from `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` in `.env` (or the deployment environment). The admin is created on first startup only.
 
 ## API Documentation
 
