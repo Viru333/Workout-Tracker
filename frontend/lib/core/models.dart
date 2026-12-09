@@ -1,5 +1,3 @@
-// API models mirroring backend schemas
-
 class User {
   final String id;
   final String email;
@@ -71,7 +69,6 @@ class RoutineExercise {
   final int orderIndex;
   final int plannedSets;
   final int? targetReps;
-  final String? notes;
   final Exercise exercise;
 
   RoutineExercise({
@@ -81,7 +78,6 @@ class RoutineExercise {
     required this.orderIndex,
     required this.plannedSets,
     this.targetReps,
-    this.notes,
     required this.exercise,
   });
 
@@ -92,7 +88,6 @@ class RoutineExercise {
         orderIndex: json['order_index'] ?? 0,
         plannedSets: json['planned_sets'] ?? 3,
         targetReps: json['target_reps'],
-        notes: json['notes'],
         exercise: Exercise.fromJson(json['exercise']),
       );
 }
@@ -127,7 +122,6 @@ class ExerciseSet {
   final double? weightKg;
   final int? reps;
   final bool isCompleted;
-  final String? notes;
   final DateTime? completedAt;
 
   ExerciseSet({
@@ -137,7 +131,6 @@ class ExerciseSet {
     this.weightKg,
     this.reps,
     required this.isCompleted,
-    this.notes,
     this.completedAt,
   });
 
@@ -148,17 +141,12 @@ class ExerciseSet {
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
         reps: json['reps'],
         isCompleted: json['is_completed'] ?? false,
-        notes: json['notes'],
         completedAt: json['completed_at'] != null
             ? DateTime.parse(json['completed_at']).toLocal()
             : null,
       );
 
-  ExerciseSet copyWith({
-    double? weightKg,
-    int? reps,
-    bool? isCompleted,
-  }) =>
+  ExerciseSet copyWith({double? weightKg, int? reps, bool? isCompleted}) =>
       ExerciseSet(
         id: id,
         workoutExerciseId: workoutExerciseId,
@@ -166,7 +154,6 @@ class ExerciseSet {
         weightKg: weightKg ?? this.weightKg,
         reps: reps ?? this.reps,
         isCompleted: isCompleted ?? this.isCompleted,
-        notes: notes,
         completedAt: completedAt,
       );
 }
@@ -177,7 +164,6 @@ class WorkoutExercise {
   final String exerciseId;
   final String exerciseNameSnapshot;
   final int orderIndex;
-  final String? notes;
   final List<ExerciseSet> sets;
   final Exercise exercise;
 
@@ -187,7 +173,6 @@ class WorkoutExercise {
     required this.exerciseId,
     required this.exerciseNameSnapshot,
     required this.orderIndex,
-    this.notes,
     required this.sets,
     required this.exercise,
   });
@@ -198,7 +183,6 @@ class WorkoutExercise {
         exerciseId: json['exercise_id'],
         exerciseNameSnapshot: json['exercise_name_snapshot'],
         orderIndex: json['order_index'] ?? 0,
-        notes: json['notes'],
         sets: (json['sets'] as List<dynamic>? ?? [])
             .map((s) => ExerciseSet.fromJson(s as Map<String, dynamic>))
             .toList(),
@@ -210,44 +194,35 @@ class WorkoutSession {
   final String id;
   final String? name;
   final String? routineNameSnapshot;
-  final String? sourceRoutineId;
   final String status;
   final DateTime startedAt;
   final DateTime? finishedAt;
-  final String? notes;
   final List<WorkoutExercise> workoutExercises;
 
   WorkoutSession({
     required this.id,
     this.name,
     this.routineNameSnapshot,
-    this.sourceRoutineId,
     required this.status,
     required this.startedAt,
     this.finishedAt,
-    this.notes,
     required this.workoutExercises,
   });
 
   String get displayName =>
       name ?? routineNameSnapshot ?? 'Workout ${startedAt.day}/${startedAt.month}';
 
-  Duration get duration {
-    final end = finishedAt ?? DateTime.now();
-    return end.difference(startedAt);
-  }
+  Duration get duration => (finishedAt ?? DateTime.now()).difference(startedAt);
 
   factory WorkoutSession.fromJson(Map<String, dynamic> json) => WorkoutSession(
         id: json['id'],
         name: json['name'],
         routineNameSnapshot: json['routine_name_snapshot'],
-        sourceRoutineId: json['source_routine_id'],
         status: json['status'],
         startedAt: DateTime.parse(json['started_at']).toLocal(),
         finishedAt: json['finished_at'] != null
             ? DateTime.parse(json['finished_at']).toLocal()
             : null,
-        notes: json['notes'],
         workoutExercises: (json['workout_exercises'] as List<dynamic>? ?? [])
             .map((e) => WorkoutExercise.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -258,7 +233,6 @@ class WorkoutSessionSummary {
   final String id;
   final String? name;
   final String? routineNameSnapshot;
-  final String status;
   final DateTime startedAt;
   final DateTime? finishedAt;
   final int totalExercises;
@@ -269,7 +243,6 @@ class WorkoutSessionSummary {
     required this.id,
     this.name,
     this.routineNameSnapshot,
-    required this.status,
     required this.startedAt,
     this.finishedAt,
     required this.totalExercises,
@@ -280,17 +253,14 @@ class WorkoutSessionSummary {
   String get displayName =>
       name ?? routineNameSnapshot ?? 'Workout ${startedAt.day}/${startedAt.month}';
 
-  Duration get duration {
-    if (finishedAt == null) return Duration.zero;
-    return finishedAt!.difference(startedAt);
-  }
+  Duration get duration =>
+      finishedAt == null ? Duration.zero : finishedAt!.difference(startedAt);
 
   factory WorkoutSessionSummary.fromJson(Map<String, dynamic> json) =>
       WorkoutSessionSummary(
         id: json['id'],
         name: json['name'],
         routineNameSnapshot: json['routine_name_snapshot'],
-        status: json['status'],
         startedAt: DateTime.parse(json['started_at']).toLocal(),
         finishedAt: json['finished_at'] != null
             ? DateTime.parse(json['finished_at']).toLocal()
@@ -298,6 +268,18 @@ class WorkoutSessionSummary {
         totalExercises: json['total_exercises'] ?? 0,
         totalSets: json['total_sets'] ?? 0,
         totalVolumeKg: (json['total_volume_kg'] as num?)?.toDouble() ?? 0.0,
+      );
+}
+
+class WeeklyActivity {
+  final String weekStart;
+  final int workoutCount;
+
+  WeeklyActivity({required this.weekStart, required this.workoutCount});
+
+  factory WeeklyActivity.fromJson(Map<String, dynamic> json) => WeeklyActivity(
+        weekStart: json['week_start'],
+        workoutCount: json['workout_count'] ?? 0,
       );
 }
 
@@ -325,18 +307,6 @@ class DashboardData {
         weeklyActivity: (json['weekly_activity'] as List<dynamic>? ?? [])
             .map((e) => WeeklyActivity.fromJson(e as Map<String, dynamic>))
             .toList(),
-      );
-}
-
-class WeeklyActivity {
-  final String weekStart;
-  final int workoutCount;
-
-  WeeklyActivity({required this.weekStart, required this.workoutCount});
-
-  factory WeeklyActivity.fromJson(Map<String, dynamic> json) => WeeklyActivity(
-        weekStart: json['week_start'],
-        workoutCount: json['workout_count'] ?? 0,
       );
 }
 

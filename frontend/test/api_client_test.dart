@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_tracker/core/api/api_client.dart';
+import 'package:gym_tracker/core/api_client.dart';
 
 void main() {
   group('ApiClient and ApiException Tests', () {

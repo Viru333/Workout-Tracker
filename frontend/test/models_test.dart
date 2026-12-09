@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_tracker/core/models/models.dart';
+import 'package:gym_tracker/core/models.dart';
 
 void main() {
   group('Model Serialization Tests', () {
